@@ -1,0 +1,294 @@
+/* Shared lesson stylesheet.
+   Every lesson links this. Tufte-influenced: generous margins, a real reading measure,
+   sidenotes instead of footnotes, restrained colour. Designed to print cleanly. */
+
+:root {
+  --ink: #111010;
+  --ink-soft: #4a4644;
+  --ink-faint: #7d7772;
+  --paper: #fffcf7;
+  --rule: #e0d8cc;
+  --accent: #9b1c15;
+  --accent-soft: #f3e6e4;
+  --code-bg: #f5f0e8;
+  --good: #1c6b46;
+  --good-bg: #e6f2eb;
+  --bad: #9b1c15;
+  --bad-bg: #f8eae8;
+  --measure: 38rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eae4da;
+    --ink-soft: #b3aca1;
+    --ink-faint: #8b847a;
+    --paper: #161513;
+    --rule: #35322d;
+    --accent: #e8776d;
+    --accent-soft: #33211f;
+    --code-bg: #201e1b;
+    --good: #7fc9a1;
+    --good-bg: #1a2b22;
+    --bad: #e8776d;
+    --bad-bg: #2e1c1a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: 4rem 2rem 8rem;
+  max-width: 60rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Structure ---- */
+
+header.lesson-head { max-width: var(--measure); margin-bottom: 3.5rem; }
+
+.eyebrow {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+h1 {
+  font-size: 2.6rem;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.standfirst {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin: 3.5rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  max-width: var(--measure);
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 2rem 0 0.5rem;
+  max-width: var(--measure);
+}
+
+p, ul, ol, blockquote { max-width: var(--measure); }
+p { margin: 0 0 1.15rem; }
+li { margin-bottom: 0.4rem; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+strong { font-weight: 600; }
+
+/* ---- Code ---- */
+
+code, kbd, pre, .mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+p code, li code, td code {
+  background: var(--code-bg);
+  padding: 0.1em 0.34em;
+  border-radius: 3px;
+  font-size: 0.86em;
+}
+
+pre {
+  background: var(--code-bg);
+  border-left: 3px solid var(--rule);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  max-width: var(--measure);
+  margin: 0 0 1.15rem;
+}
+
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.comment { color: var(--ink-faint); font-style: italic; }
+.output  { color: var(--good); }
+
+/* ---- Sidenotes ---- */
+
+.sidenote {
+  float: right;
+  clear: right;
+  width: 15rem;
+  margin: 0.3rem -17rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1180px) {
+  .sidenote {
+    float: none;
+    width: auto;
+    max-width: var(--measure);
+    margin: 1rem 0 1.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--rule);
+  }
+}
+
+/* ---- Callouts ---- */
+
+.callout {
+  max-width: var(--measure);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.25rem;
+  margin: 1.75rem 0;
+  font-size: 0.95rem;
+}
+
+.callout p:last-child { margin-bottom: 0; }
+.callout .label {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+/* ---- Tables ---- */
+
+table {
+  border-collapse: collapse;
+  max-width: var(--measure);
+  width: 100%;
+  font-size: 0.92rem;
+  margin: 0 0 1.5rem;
+}
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* ---- Quiz widget (see quiz.js) ---- */
+
+.quiz {
+  max-width: var(--measure);
+  border: 1px solid var(--rule);
+  padding: 1.5rem;
+  margin: 2rem 0;
+  background: var(--paper);
+}
+
+.quiz-prompt { font-size: 1rem; margin: 0 0 0.35rem; }
+.quiz-sub { font-size: 0.85rem; color: var(--ink-faint); margin: 0 0 1rem; }
+.quiz pre { margin-bottom: 1.1rem; }
+
+.quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.quiz-option:hover:not(:disabled) { background: var(--code-bg); border-color: var(--ink-faint); }
+.quiz-option:disabled { cursor: default; opacity: 0.55; }
+.quiz-option.correct { background: var(--good-bg); border-color: var(--good); color: var(--good); opacity: 1; font-weight: 600; }
+.quiz-option.wrong   { background: var(--bad-bg);  border-color: var(--bad);  color: var(--bad);  opacity: 1; }
+
+.quiz-feedback {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.92rem;
+  display: none;
+}
+.quiz-feedback.shown { display: block; }
+.quiz-feedback p:last-child { margin-bottom: 0; }
+
+/* ---- Recall prompt: answer hidden until clicked ---- */
+
+.recall {
+  max-width: var(--measure);
+  border-left: 3px solid var(--ink-faint);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  margin: 1.75rem 0;
+}
+.recall-q { font-weight: 600; margin-bottom: 0.6rem; }
+.recall summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.recall summary:hover { color: var(--accent); }
+.recall[open] summary { margin-bottom: 0.75rem; }
+
+/* ---- Footer nav ---- */
+
+footer.lesson-foot {
+  max-width: var(--measure);
+  margin-top: 5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.next-up { background: var(--code-bg); padding: 1rem 1.25rem; margin-bottom: 2rem; }
+.next-up .label {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.4rem;
+}
+
+/* ---- Print ---- */
+
+@media print {
+  :root {
+    --ink: #000; --ink-soft: #333; --ink-faint: #555;
+    --paper: #fff; --rule: #ccc; --code-bg: #f4f4f4; --accent: #000;
+  }
+  body { padding: 0; font-size: 11pt; max-width: none; }
+  h2 { page-break-after: avoid; }
+  pre, .callout, .quiz, table { page-break-inside: avoid; }
+  .quiz-options, .quiz summary { display: none; }
+  .quiz-feedback, .recall[open] { display: block !important; }
+  details { open: true; }
+  details > summary { display: none; }
+  a::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; word-break: break-all; }
+  a[href^="#"]::after, a[href$=".html"]::after { content: ""; }
+}

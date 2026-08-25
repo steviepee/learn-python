@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Python Data Model</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <p class="eyebrow">Reference · built to print</p>
+  <h1>Names, objects, mutation</h1>
+  <p class="standfirst">The compressed version of
+  <a href="../lessons/0001-names-not-boxes.html">Lesson 01</a>. Scan it, don&rsquo;t read it.</p>
+</header>
+
+<h2>The two rules</h2>
+
+<ol>
+  <li><strong>Assignment never copies an object.</strong> <code>b = a</code> makes a second
+  name for the same object.</li>
+  <li><strong>Assignment rebinds a name; it never changes an object.</strong>
+  <code>b = [9]</code> moves <code>b</code>&rsquo;s tag elsewhere, leaving the old object alone.</li>
+</ol>
+
+<h2>Mutation vs rebinding</h2>
+
+<table>
+  <tr><th>Reaches through the name (mutates)</th><th>Only moves the name (rebinds)</th></tr>
+  <tr><td><code>x.append(1)</code></td><td><code>x = [1]</code></td></tr>
+  <tr><td><code>x[0] = 1</code></td><td><code>x = x + [1]</code></td></tr>
+  <tr><td><code>x.sort()</code></td><td><code>x = sorted(x)</code></td></tr>
+  <tr><td><code>d["k"] = 1</code></td><td><code>d = {**d, "k": 1}</code></td></tr>
+  <tr><td><code>x += [1]</code> &nbsp;<em>(on a list)</em></td><td><code>x = x + [1]</code></td></tr>
+</table>
+
+<p><code>+=</code> is the trap in that table: on a <code>list</code> it mutates in place, on an
+<code>int</code> or <code>str</code> it can only rebind. Same operator, different category.</p>
+
+<h2>Which types are mutable</h2>
+
+<table>
+  <tr><th>Mutable</th><th>Immutable</th></tr>
+  <tr>
+    <td><code>list</code> <code>dict</code> <code>set</code> <code>bytearray</code><br>
+        most user-defined classes</td>
+    <td><code>int</code> <code>float</code> <code>str</code> <code>bool</code><br>
+        <code>tuple</code> <code>frozenset</code> <code>bytes</code> <code>None</code></td>
+  </tr>
+</table>
+
+<p>Immutability is one level deep: a <code>tuple</code> cannot be reassigned, but a list
+<em>inside</em> it can still be mutated.</p>
+
+<h2><code>is</code> vs <code>==</code></h2>
+
+<pre><code>x == y   <span class="comment"># same value?  &larr; use this for almost everything</span>
+x is y   <span class="comment"># same object? &larr; use only for None / True / False</span></code></pre>
+
+<p><code>if value is None:</code> &mdash; correct. <code>if value == None:</code> &mdash; works
+by accident, marks you as new.</p>
+
+<h2>Mutate or return, never both</h2>
+
+<pre><code>nums.sort()      <span class="comment"># mutates, returns None</span>
+sorted(nums)     <span class="comment"># returns new, leaves nums alone</span>
+
+nums.append(4)   <span class="comment"># mutates, returns None</span>
+nums + [4]       <span class="comment"># returns new</span>
+
+nums.reverse()   <span class="comment"># mutates, returns None</span>
+reversed(nums)   <span class="comment"># returns a new iterator</span></code></pre>
+
+<p>Corollary: <code>x = nums.sort()</code> sets <code>x</code> to <code>None</code>. Always.</p>
+
+<h2>The mutable default trap</h2>
+
+<pre><code><span class="comment"># WRONG - the list is created once, at def time, and shared by every call</span>
+def add(item, bag=[]):
+    bag.append(item)
+    return bag
+
+<span class="comment"># RIGHT - a fresh list per call</span>
+def add(item, bag=None):
+    if bag is None:
+        bag = []
+    bag.append(item)
+    return bag</code></pre>
+
+<p>Applies to every mutable default: <code>[]</code>, <code>{}</code>, <code>set()</code>, and
+any object you construct in the signature.</p>
+
+<h2>Getting a real copy</h2>
+
+<pre><code>shallow = original[:]              <span class="comment"># list: new outer, SAME inner objects</span>
+shallow = list(original)           <span class="comment"># same thing</span>
+shallow = original.copy()          <span class="comment"># list and dict both have this</span>
+shallow = {**original}             <span class="comment"># dict</span>
+
+import copy
+deep = copy.deepcopy(original)     <span class="comment"># new everything, all the way down</span></code></pre>
+
+<p>A shallow copy of a list of lists gives you a new outer list whose rows are still the
+<em>same</em> row objects. Mutating <code>copy[0][0]</code> changes the original too. Copy the
+rows as well: <code>[row[:] for row in grid]</code>.</p>
+
+<h2>Checking your work in the REPL</h2>
+
+<pre><code>&gt;&gt;&gt; a = [1, 2]
+&gt;&gt;&gt; b = a
+&gt;&gt;&gt; a is b          <span class="output">True</span>
+&gt;&gt;&gt; id(a) == id(b)  <span class="output">True   # id() is the object's identity</span></code></pre>
+
+<p><code>id()</code> settles any aliasing argument. When a value changes and you cannot see
+why, print <code>id()</code> at both ends.</p>
+
+<footer class="lesson-foot">
+  <p><strong>Source:</strong>
+  <a href="https://nedbatchelder.com/blog/201307/facts_and_myths_about_python_names_and_values.html">Ned
+  Batchelder, &ldquo;Facts and Myths about Python Names and Values&rdquo;</a> &middot;
+  <a href="https://docs.python.org/3/reference/datamodel.html">Python Language Reference &sect;3</a></p>
+  <p><strong>From:</strong> <a href="../lessons/0001-names-not-boxes.html">Lesson 01 &mdash; Names, not boxes</a></p>
+</footer>
+
+</body>
+</html>

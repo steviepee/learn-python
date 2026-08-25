@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 01 · Names, Not Boxes</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <p class="eyebrow">Lesson 01 · Python</p>
+  <h1>Names, not boxes</h1>
+  <p class="standfirst">Nearly every baffling Python bug — the list that changed by itself,
+  the function that remembers things it shouldn&rsquo;t — comes from one wrong picture in
+  your head. Ten minutes to replace it.</p>
+</header>
+
+<h2>Commit to an answer first</h2>
+
+<p>Do not scroll past this. Read the code, decide what it prints, then click. Getting it
+<em>wrong</em> now is what makes the explanation stick later &mdash; that is the whole point of
+answering before reading.<span class="sidenote">This is retrieval practice. A failed guess
+followed by feedback beats reading the right answer straight off, by a wide margin. Your
+mission says the goal is that this <em>sticks</em>, so every lesson will make you commit
+before it explains.</span></p>
+
+<div class="quiz" data-answer="0">
+  <p class="quiz-prompt">What does this print?</p>
+  <pre><code>a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)</code></pre>
+  <div class="quiz-options">
+    <button class="quiz-option">[1, 2, 3, 4]</button>
+    <button class="quiz-option">[1, 2, 3]</button>
+    <button class="quiz-option">[4, 1, 2, 3]</button>
+    <button class="quiz-option">[[1, 2, 3], 4]</button>
+  </div>
+  <div class="quiz-feedback">
+    <p><strong>It prints <code>[1, 2, 3, 4]</code>.</strong> If you expected
+    <code>[1, 2, 3]</code>, you are carrying the box picture: <code>b = a</code> looks like it
+    copies the list into a second box. It does not. There is one list, and now two names for
+    it. Read on &mdash; the next section is the fix.</p>
+  </div>
+</div>
+
+<h2>The picture that is wrong</h2>
+
+<p>Most people arrive at Python believing a variable is a <strong>box that holds a value</strong>.
+Assignment puts a value in the box; two boxes hold two values. It is an intuitive picture,
+it is how a lot of introductory material draws it, and in Python it is wrong.</p>
+
+<h2>The picture that is right</h2>
+
+<p>In Python, a variable is a <strong>name tag stuck onto an object</strong>. Objects live off
+somewhere in memory; names are labels pointing at them. Everything follows from two rules:</p>
+
+<ol>
+  <li><strong>Assignment never copies an object.</strong> <code>b = a</code> attaches a second
+  name tag to the object <code>a</code> already points at.</li>
+  <li><strong>Assignment rebinds the name; it never changes the object.</strong>
+  <code>b = [9, 9]</code> peels <code>b</code>&rsquo;s tag off and sticks it on a different
+  object, leaving the original untouched.</li>
+</ol>
+
+<p>So there are exactly two things any line of code can do to your data, and telling them apart
+is the entire skill:</p>
+
+<pre><code>a = [1, 2, 3]
+b = a
+
+b.append(4)      <span class="comment"># MUTATION: changes the object both names point at</span>
+print(a)         <span class="output"># [1, 2, 3, 4]   &larr; a sees it too</span>
+
+b = [9, 9]       <span class="comment"># REBINDING: moves b's name tag to a new object</span>
+print(a)         <span class="output"># [1, 2, 3, 4]   &larr; a is unaffected</span></code></pre>
+
+<p><code>b.append(4)</code> and <code>b = [9, 9]</code> look like similar operations. They are
+categorically different, and the difference is visible in the syntax: a method call or an
+index assignment reaches <em>through</em> the name to change the object, while a bare
+<code>=</code> only moves the name.</p>
+
+<div class="callout">
+  <span class="label">Why this matters for backend work</span>
+  <p>A web server handles many requests against the same objects in memory. When two names
+  turn out to be the same object, one request quietly corrupts another&rsquo;s data &mdash; and it
+  will not reproduce on your laptop. Aliasing bugs are the classic production-only bug, and
+  they are unreadable until you have the name-tag picture.</p>
+</div>
+
+<h2>Mutable and immutable</h2>
+
+<p>Rule 1 only bites when the object can be changed at all. That splits Python&rsquo;s types
+in two:</p>
+
+<table>
+  <tr><th>Mutable &mdash; can change in place</th><th>Immutable &mdash; can never change</th></tr>
+  <tr>
+    <td><code>list</code>, <code>dict</code>, <code>set</code>, and most classes you write</td>
+    <td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>,
+        <code>tuple</code>, <code>None</code></td>
+  </tr>
+</table>
+
+<p>For an immutable object there is no such thing as mutation, so aliasing is harmless: nobody
+can change the object out from under you. This is why <code>s.upper()</code> hands back a new
+string instead of editing <code>s</code>, and why sharing an <code>int</code> between two names
+never surprises anyone.<span class="sidenote">A <code>tuple</code> is immutable, but that only
+protects the tuple itself. A tuple <em>containing</em> a list still lets you mutate the list
+inside it. Immutability is one level deep.</span></p>
+
+<h2>The bug this predicts</h2>
+
+<p>Here is the payoff. You now know enough to explain Python&rsquo;s most notorious trap
+before anyone tells you the rule.</p>
+
+<div class="quiz" data-answer="1">
+  <p class="quiz-prompt">What does this print?</p>
+  <p class="quiz-sub">The default value is evaluated once, when the <code>def</code> line runs.</p>
+  <pre><code>def add(item, bag=[]):
+    bag.append(item)
+    return bag
+
+print(add("a"), add("b"))</code></pre>
+  <div class="quiz-options">
+    <button class="quiz-option">['a'] ['b']</button>
+    <button class="quiz-option">['a'] ['a', 'b']</button>
+    <button class="quiz-option">['a'] ['b', 'a']</button>
+    <button class="quiz-option">['a', 'b'] ['b']</button>
+  </div>
+  <div class="quiz-feedback">
+    <p><strong><code>['a'] ['a', 'b']</code></strong> &mdash; and worse, the first result is
+    printed as <code>['a', 'b']</code> too, because both names point at the same list.</p>
+    <p>The default <code>[]</code> is created <em>once</em>, when the function is defined, and
+    that one list is reused by every call that omits the argument. The function accumulates
+    state across calls forever. Put this in a request handler and it leaks data between users.</p>
+    <p>The fix is idiomatic and worth memorising:</p>
+    <pre><code>def add(item, bag=None):
+    if bag is None:
+        bag = []
+    bag.append(item)
+    return bag</code></pre>
+  </div>
+</div>
+
+<p>The official tutorial documents this directly under
+<a href="https://docs.python.org/3/tutorial/controlflow.html#default-argument-values">Default
+Argument Values</a>: &ldquo;the default value is evaluated only once&hellip; this makes a
+difference when the default is a mutable object.&rdquo;</p>
+
+<h2><code>is</code> versus <code>==</code></h2>
+
+<p>Two names, two questions:</p>
+
+<ul>
+  <li><code>==</code> asks <strong>do these objects have the same value?</strong></li>
+  <li><code>is</code> asks <strong>are these two names on the exact same object?</strong></li>
+</ul>
+
+<div class="quiz" data-answer="1">
+  <p class="quiz-prompt">What does this print?</p>
+  <pre><code>x = [1, 2]
+y = [1, 2]
+print(x == y, x is y)</code></pre>
+  <div class="quiz-options">
+    <button class="quiz-option">True True</button>
+    <button class="quiz-option">True False</button>
+    <button class="quiz-option">False True</button>
+    <button class="quiz-option">False False</button>
+  </div>
+  <div class="quiz-feedback">
+    <p><strong><code>True False</code></strong>. Same contents, so <code>==</code> is true. But
+    these are two separately-built lists, so <code>is</code> is false. Contrast with the very
+    first quiz, where <code>b = a</code> made <code>a is b</code> true.</p>
+    <p>Practical rule: use <code>is</code> only for <code>None</code>, <code>True</code>, and
+    <code>False</code>. For everything else you want <code>==</code>. That is why the fix above
+    reads <code>if bag is None</code> and not <code>if bag == None</code>.</p>
+  </div>
+</div>
+
+<h2>The convention that falls out of this</h2>
+
+<p>Because mutation and rebinding are different acts, Python&rsquo;s standard library keeps them
+separate, and so should you: <strong>a function either mutates its argument and returns
+<code>None</code>, or leaves it alone and returns something new.</strong> Never both.</p>
+
+<pre><code>nums.sort()      <span class="comment"># mutates in place, returns None</span>
+sorted(nums)     <span class="comment"># returns a new list, leaves nums alone</span>
+
+nums.append(4)   <span class="comment"># mutates, returns None</span>
+nums + [4]       <span class="comment"># returns a new list</span></code></pre>
+
+<p>This is why <code>x = nums.sort()</code> silently sets <code>x</code> to <code>None</code> &mdash;
+a beginner&rsquo;s rite of passage that you can now derive rather than memorise.</p>
+
+<h2>Now write some</h2>
+
+<p>Reading about this is not the same as being able to use it. Five functions, all short. Each
+one hinges on whether you are asked to mutate or to return something new:</p>
+
+<pre><code>cd ~/learn-python/exercises/0001-names-and-mutation
+pytest -q                    <span class="comment"># run all of them</span>
+pytest -q -k with_item       <span class="comment"># run one</span>
+pytest -x                    <span class="comment"># stop at first failure</span></code></pre>
+
+<p>Open <code>exercises.py</code> and replace each <code>NotImplementedError</code> with a real
+implementation. The tests check the thing the docstring promises, including whether the
+original object was left alone. Do not read the test file first.</p>
+
+<div class="callout">
+  <span class="label">Your teacher is right here</span>
+  <p>If a test fails and the message makes no sense, or the name-tag picture still feels
+  slippery &mdash; ask me. Paste the failure, or just say &ldquo;I don&rsquo;t get why this one
+  changed.&rdquo; Explaining your reasoning out loud is itself a retrieval exercise, and I would
+  rather unstick you in one message than have you grind for an hour.</p>
+</div>
+
+<h2>Primary source</h2>
+
+<p>Watch this before the next lesson. It is the best explanation of this topic that exists,
+by one of the most trusted teachers in the Python community:</p>
+
+<p><a href="https://www.youtube.com/watch?v=_AEJHKGk9ns"><strong>Ned Batchelder &mdash; &ldquo;Facts
+and Myths about Python Names and Values&rdquo;</strong></a>, PyCon 2015 (35 min). There is a
+<a href="https://nedbatchelder.com/blog/201307/facts_and_myths_about_python_names_and_values.html">written
+version</a> with the same diagrams if you would rather read. He uses the same name-tag model
+used above &mdash; you should recognise every slide, which is a good check that this landed.</p>
+
+<footer class="lesson-foot">
+  <div class="next-up">
+    <span class="label">Next up</span>
+    Copying &mdash; if assignment does not copy, how <em>do</em> you get a genuine second list?
+    Shallow versus deep, and why <code>copy.deepcopy</code> is usually the wrong reflex.
+  </div>
+  <p><strong>Reference:</strong>
+  <a href="../reference/python-data-model.html">Data model cheat sheet</a> &mdash; the compressed
+  version of this lesson, built to print and re-scan. Lessons are read once; reference sheets
+  are read fifty times.</p>
+  <p><strong>Mission:</strong> <a href="../MISSION.md">Backend developer</a> &middot;
+  <strong>Sources:</strong> <a href="../RESOURCES.md">RESOURCES.md</a></p>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
